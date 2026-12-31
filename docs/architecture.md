@@ -15,7 +15,7 @@
 | `frontend/src/workspaces/` · `frontend/src/shared/` | React/TypeScript 交互演示与八个真实工作区；共享路由等仅放跨域代码。 |
 | `frontend/public/` · `requirements/` | 可发布的静态图标、安装清单及按用途选择的 Python 依赖。 |
 | `templates/` · `tools/` · `tests/` | 导入模板、工程构建脚本、自动化测试。构建后的浏览器资源不作为源码维护。 |
-| `docs/` · `docs/archive/` | 本版使用文档与工程约定；历史合同与验收口径单独归档。 |
+| `docs/` | 仅保留本版使用文档与工程约定；历史合同与验收口径见[固定提交归档](https://github.com/MingleChan/InvestPilot/blob/5de4192dcd2d108d1c331dc500cb566fe0e91bf4/docs/archive/README.md)。 |
 
 ## 哪些旧东西不能直接换名
 

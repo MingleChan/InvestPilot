@@ -8,6 +8,7 @@
 |---|---|---|
 | 正常启动：先检查，缺什么补什么 | `.\start.cmd`（也可双击） | `sh start.sh` |
 | 仅安装完整运行和前端构建依赖 | `.\install.cmd`（也可双击） | `sh install.sh` |
+| 单独补齐 AKShare 与 truststore（不要求 Node） | `.\install.cmd akshare` | `sh install.sh akshare` |
 | 只检查完整安装是否就绪，不安装 | `.\install.cmd --check` | `sh install.sh --check` |
 | 全量安装并加装测试用的 Playwright Python 包 | `.\install.cmd --with-test` | `sh install.sh --with-test` |
 | 不开浏览器并改端口 | `.\start.cmd --no-browser --port 8786` | `sh start.sh --no-browser --port 8786` |

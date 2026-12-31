@@ -24,7 +24,7 @@
 | 找工作区、理解数据口径和功能边界 | [功能指南](docs/workspaces.md) |
 | 修改导航、颜色、工作区布局与交互 | [界面设计规范](docs/design-system.md) |
 | 改后端、前端或构建流程 | [工程结构与兼容契约](docs/architecture.md) |
-| 核对原始目标或历史版本的设计依据 | [产品规划](PLAN.md) · [历史设计与验收](docs/archive/README.md) |
+| 核对原始目标或历史版本的设计依据 | [产品规划](PLAN.md) · [历史设计与验收（固定提交）](https://github.com/MingleChan/InvestPilot/blob/5de4192dcd2d108d1c331dc500cb566fe0e91bf4/docs/archive/README.md) |
 | 查阅随软件分发的第三方声明 | [第三方说明](THIRD_PARTY_NOTICES.txt) |
 
 本版本地存储和展示证据。安装缺失软件包会访问包源，但不自动拉行情或上传持仓。软件许可不授予上游金融数据使用权。行情权限、外部通知、长期真实收益和目标设备体验不能从本地自动化测试推定。
