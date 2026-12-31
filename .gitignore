@@ -1,0 +1,25 @@
+# Local build, test and Python/Node environments
+node_modules/
+dist/
+test-results/
+playwright-report/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.evidence/
+.coverage
+.pytest_cache/
+# Personal ledgers, source snapshots, credentials and exports never belong in Git.
+.investpilot/
+.local/
+backups/
+*.sqlite*
+*.db
+*.db-*
+*.parquet
+.env
+.env.*
+*.pem
+*.key
+*.log

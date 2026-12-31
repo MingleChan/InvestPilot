@@ -1,0 +1,2 @@
+akshare==1.21.3
+truststore==0.10.5

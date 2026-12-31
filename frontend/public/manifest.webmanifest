@@ -1,0 +1,1 @@
+{"name":"InvestPilot 投资领航员","short_name":"InvestPilot","description":"仅本机投资研究工作台；需要正在运行的本地服务","lang":"zh-CN","start_url":"/assets","scope":"/","display":"standalone","background_color":"#f5f5ee","theme_color":"#115846","icons":[{"src":"/investpilot-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}

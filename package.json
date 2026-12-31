@@ -1,0 +1,22 @@
+{
+  "name": "investpilot",
+  "version": "1.0.0-rc.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build-frontend.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node tools/test-frontend.mjs",
+    "start": "node tools/serve.mjs"
+  },
+  "dependencies": {
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.0",
+    "@types/react-dom": "19.1.1",
+    "typescript": "5.8.3",
+    "esbuild": "0.25.12"
+  }
+}

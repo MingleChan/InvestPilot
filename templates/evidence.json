@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "说明": "这是格式说明，不是行情文件。请删除说明，并在 records 里只输入有合法使用权的数据，不使用虚构/演示数据作为真实数据。",
+  "枚举": {"kind":["quote","financial","nav","announcement","disclosure","calendar"],"证券标识":["SSE:600000:stock","SZSE:159707:etf","CNFUND:000001:fund"]},
+  "每条必填":{"instrument":"市场:六位码:品种","kind":"数据种类","date":"YYYY-MM-DD，财务为报告期末","source":"提供方全名","source_ref":"https://公开定位 或 file:导出文件名","data":"按下述口径填写；缺失不要写0"},
+  "可选":{"published_at":"带时区 ISO 8601 精确披露时刻；不清楚时省略","published_date":"仅知道日期时用 YYYY-MM-DD","event_id":"公告及披露必填，稳定的源事件ID","original":"可选：保留的来源原始列名及字符串，最多50项"},
+  "各类data":{
+    "quote":{"close":"收盘价，元/股或元/份","volume":"可选，已核实的股数或份数，非手","adjustment":"unadjusted / forward / backward","suspended":"布尔值，有来源的停牌状态"},
+    "financial":{"metric":"指标原名","value":"精确值字符串，可负","unit":"原单位","basis":"合并/母公司、累计/单季等来源口径"},
+    "nav":{"nav":"单位净值元/份","accumulated_nav":"可选，累计净值"},
+    "announcement":{"title":"公告标题","document_ref":"原始文件或公开网址"},
+    "disclosure":{"title":"基金报告标题","document_ref":"来源文件或网址","period_end":"YYYY-MM-DD","coverage":"示例：一季度前十大持仓，不是完整投资组合"},
+    "calendar":{"is_open":"布尔值，由来源确认是否开市"}
+  },
+  "records":[]
+}

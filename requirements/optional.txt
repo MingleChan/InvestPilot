@@ -1,0 +1,7 @@
+# Optional, only install the components you plan and are licensed to use.
+fastapi==0.141.1
+uvicorn==0.52.1
+baostock==0.9.4
+akshare==1.21.3
+duckdb==2.0.1
+truststore==0.10.5

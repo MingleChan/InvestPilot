@@ -1,0 +1,8 @@
+import { apiBase } from '../../shared/routes';
+export type Obj=Record<string,any>;
+export interface State {token:string;instruments:{instrument:string;name:string}[];roles:{id:string;label:string}[];reports:Obj[];model:Obj;}
+export async function api<T>(route:string,token?:string,body?:Obj):Promise<T>{const r=await fetch(apiBase('lab')+route,body?{method:'POST',headers:{'Content-Type':'application/json','X-InvestPilot-Token':token||''},body:JSON.stringify(body),cache:'no-store'}:{cache:'no-store'});let x;try{x=await r.json()}catch{throw Error('本地服务版本不匹配，请从当前启动脚本打开。')}if(!r.ok)throw Error(x.error||'本机请求失败');return x}
+export const today=()=>new Date(Date.now()+8*3600000).toISOString().slice(0,10);export const cutoff=(d:string)=>new Date(Math.min(Date.now(),Date.parse(d+'T23:59:59.999+08:00'))).toISOString()
+export const names:Record<string,string>={fact:'事实',inference:'推断',assumption:'情景假设',unknown:'未知',fundamental:'基本面分析师',financial:'财务审计分析师',valuation:'估值分析师',industry:'行业研究员',technical:'技术分析师',quant:'量化研究员',fund:'基金研究员',risk:'风险管理师',opposition:'反方分析师',coordinator:'决策协调器',quick:'简查',deep:'深研',provider:'服务',model:'模型/方法',reason:'原因',available:'是否可用',instrument:'标的',id:'身份',version:'修订号',digest:'本次摘要',source_ref:'来源出处',date:'业务日',available_at:'证据可得时间',source:'来源',summary:'内容摘要',kind:'证据类型',created_at:'创建时间',as_of:'历史截面',days:'天数',status:'状态',result:'结果',pending:'尚未到期',no_data:'缺证据',insufficient:'不足',complete:'已完成',not_due:'未届满',expected_return:'情景回报',relative_return:'相对表现'};
+export const label=(s:string)=>names[s]||s
+export const when=(x:any)=>x?String(x).replace('T',' ').replace('Z',' UTC'):'未提供';
