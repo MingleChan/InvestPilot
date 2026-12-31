@@ -23,3 +23,7 @@ backups/
 *.pem
 *.key
 *.log
+
+.bootstrap/
+.frontend-stage-*/
+.frontend-backup-*/

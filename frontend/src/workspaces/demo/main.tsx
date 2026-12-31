@@ -26,6 +26,9 @@ import {
   type Change,
 } from "./forms";
 import "./style.css";
+import {WorkspaceShell,PageHeading,SectionTabs} from '../../shared/shell';
+import {useTheme,toggleAppearance,seedDemoTheme,applyAppearance} from '../../shared/theme';
+
 const pages: Record<string, [string, string, string]> = {
   home: ["今日首页", "MORNING DESK", "今天需要处理的事，一眼看清。"],
   assets: ["我的资产", "PORTFOLIO", "汇总持仓和估值缺口，每笔数值都有来源。"],
@@ -116,7 +119,9 @@ function App() {
   const [boot] = useState(() => {
     try {
       const raw = localStorage.getItem(STORE);
-      return { data: raw ? decode(raw) : initial(), issue: "" };
+      const data = raw ? decode(raw) : initial();
+      if (raw) seedDemoTheme(data.theme);
+      return { data, issue: "" };
     } catch (e) {
       return {
         data: initial(),
@@ -129,6 +134,7 @@ function App() {
       };
     }
   });
+  const appearance=useTheme();
   const [s, S] = useState<State>(boot.data),
     [issue, Issue] = useState(boot.issue),
     [page, Page] = useState(openPage),
@@ -165,9 +171,9 @@ function App() {
     };
   }, []);
   useEffect(() => {
-    document.documentElement.dataset.theme = s.theme;
+    applyAppearance();
     document.title = pages[page][0] + " · InvestPilot";
-  }, [s.theme, page]);
+  }, [appearance, page]);
   const change: Change = (fn) => {
     try {
       const next = fn(current.current);
@@ -333,9 +339,6 @@ function App() {
       <>
         <div className="morning">
           <div className="intro">
-            <div className="eyebrow light">
-              <span className="dot" /> PERSONAL BRIEFING　/　每日简报
-            </div>
             <h2>
               {pending.length
                 ? "今天有 " + pending.length + " 条线索值得留意。"
@@ -352,7 +355,7 @@ function App() {
           </div>
           <div className="heroGraph">
             <small>
-              快照走势示意 <span>DEMO</span>
+              虚构样例走势
             </small>
             <Spark large values={assets[2].history} />
             <div>
@@ -364,7 +367,6 @@ function App() {
         <div className="homeGrid">
           <section className="panel">
             <RowTitle
-              over="SIGNALS / 01"
               title="今日需要关注"
               action={act("全部事项", "monitor")}
             />
@@ -372,7 +374,6 @@ function App() {
           </section>
           <section className="panel portfolioSummary">
             <RowTitle
-              over="PORTFOLIO / 02"
               title="资产快照"
               action={<I n="assets" />}
             />
@@ -399,7 +400,6 @@ function App() {
         </div>
         <section className="panel">
           <RowTitle
-            over="RESEARCH RADAR / 03"
             title="今天的研究机会"
             action={act("寻找新的投资机会", "opportunities")}
           />
@@ -441,7 +441,6 @@ function App() {
         {stats()}
         <section className="panel">
           <RowTitle
-            over="HOLDINGS"
             title="持仓明细"
             action={
               <button onClick={() => D({ kind: "import" })}>
@@ -516,7 +515,7 @@ function App() {
     return (
       <>
         <div className="panel">
-          <RowTitle over="RESEARCH FILTERS" title="研究池筛选" />
+          <RowTitle title="研究池筛选" />
           <div className="filterbar">
             <div className="seg">
               {["全部", "股票", "ETF", "基金"].map((t) => (
@@ -571,7 +570,6 @@ function App() {
       <>
         <section className="panel">
           <RowTitle
-            over="WATCHLIST"
             title={"我的观察池 · " + s.watch.length}
             action={act("添加观察标的", "opportunities")}
           />
@@ -590,7 +588,6 @@ function App() {
     return (
       <section className="panel">
         <RowTitle
-          over="MARKET LENS"
           title="数据覆盖概览"
           action={<Tag tone="amber">{mkt}</Tag>}
         />
@@ -633,7 +630,6 @@ function App() {
       <>
         <div className="panel">
           <RowTitle
-            over="SIGNAL INBOX"
             title="事件收件箱"
             action={
               <button
@@ -683,7 +679,6 @@ function App() {
     return (
       <section className="panel">
         <RowTitle
-          over="EVIDENCE FIRST"
           title="研究问答"
           action={<Tag tone="green">本地规则 · 非在线模型</Tag>}
         />
@@ -782,7 +777,6 @@ function App() {
     return (
       <section className="panel">
         <RowTitle
-          over="RESEARCH ONLY"
           title="策略研究卡"
           action={<Tag tone="amber">未经验证</Tag>}
         />
@@ -812,7 +806,6 @@ function App() {
     return (
       <section className="panel">
         <RowTitle
-          over="DECISION LOG"
           title="研究计划与决策记录"
           action={act("选择研究标的", "opportunities")}
         />
@@ -852,7 +845,7 @@ function App() {
     return (
       <>
         <section className="panel">
-          <RowTitle over="YOUR WORKSPACE" title="本地工作区" />
+          <RowTitle title="本地工作区" />
           <div className="setting">
             <div>
               <h3>个人投资档案</h3>
@@ -876,14 +869,9 @@ function App() {
               <small>所有页面使用同一主题</small>
             </div>
             <button
-              onClick={() =>
-                change((z) => ({
-                  ...z,
-                  theme: z.theme === "dark" ? "light" : "dark",
-                }))
-              }
+              onClick={toggleAppearance}
             >
-              {s.theme === "dark" ? "切换浅色" : "切换深色"}
+              {appearance === "dark" ? "切换浅色" : "切换深色"}
             </button>
           </div>
           <div className="setting">
@@ -925,7 +913,7 @@ function App() {
   function more() {
     return (
       <section className="panel">
-        <RowTitle over="MY WORKSPACE" title="更多工具" />
+        <RowTitle title="更多工具" />
         {["watchlist", "market", "monitor", "lab", "review", "settings"].map(
           (id) => (
             <button
@@ -975,85 +963,15 @@ function App() {
   };
   return (
     <>
-      <aside className="sidebar">
-        <div className="brand">
-          <Brand />
-          <div>
-            <b>InvestPilot</b>
-            <small>投资领航员</small>
-          </div>
-        </div>
-        <div className="sideContent">
-          {groups.map(([g, list]) => (
-            <div className="navGroup" key={g}>
-              <small>{g}</small>
-              {list.map((id) => (
-                <button
-                  key={id}
-                  className={page === id ? "nav active" : "nav"}
-                  aria-current={page === id ? "page" : undefined}
-                  onClick={() => nav(id)}
-                >
-                  <I n={id} />
-                  {pages[id][0]}
-                  {id === "monitor" && pending.length > 0 && (
-                    <i>{pending.length}</i>
-                  )}
-                </button>
-              ))}
-            </div>
-          ))}
-        </div>
-        <button className="userCard" onClick={() => D({ kind: "profile" })}>
-          <div className="avatar">P</div>
-          <div>
-            <b>个人工作区</b>
-            <small>{s.profileDone ? s.profile.goal : "设置投资档案"}</small>
-          </div>
-          <I n="chev" size={14} />
-        </button>
-      </aside>
-      <main>
-        <header className="topbar">
-          <div className="crumb">
-            <span className="mobileBrand">
-              <Brand />
-            </span>
-            <span>个人工作区</span>
-            <i>/</i>
-            <b>{pages[page][0]}</b>
-          </div>
-          <div className="line">
-            {location.protocol !== "file:" && <><a href="/assets" className="dataPill" aria-label="打开真实资产管理">真实资产</a><a href="/data" className="dataPill" aria-label="打开数据工作台">数据工作台</a></>}
-            <button className="dataPill" onClick={() => D({ kind: "source" })}>
-              <span className="dot" />
-              {mkt}
-            </button>
-            <button
-              className="iconBtn"
-              aria-label={s.theme === "light" ? "切换深色主题" : "切换浅色主题"}
-              onClick={() =>
-                change((z) => ({
-                  ...z,
-                  theme: z.theme === "light" ? "dark" : "light",
-                }))
-              }
-            >
-              <I n={s.theme === "light" ? "moon" : "sun"} />
-            </button>
-          </div>
-        </header>
+      <WorkspaceShell active="demo">
+        <PageHeading title={pages[page][0]} description={"虚构样例　/　快照 "+ASOF}>
+          <button className="ip-source" onClick={() => D({kind:"source"})}>{mkt} · 查看来源</button>
+          <button className="ip-source" onClick={()=>D({kind:"profile"})}>设置演示档案</button>
+        </PageHeading>
+        <nav className="ip-demo-local ip-tabs" aria-label="演示内导航">
+          {groups.flatMap(([,ids])=>ids).map(id=><button key={id} type="button" aria-current={page===id?"page":undefined} onClick={()=>nav(id)}>{pages[id][0]}</button>)}
+        </nav>
         <div className="content">
-          <div className="pageTitle">
-            <div>
-              <small className="eyebrow">
-                {pages[page][1]} <i> / </i> INVESTPILOT
-              </small>
-              <h1>{pages[page][0]}</h1>
-              <p>{pages[page][2]}</p>
-            </div>
-            <span className="edition">工作样本　/　V0.1</span>
-          </div>
           {issue && (
             <p role="status" className="warning">
               {issue} 本次操作仅在会话中生效。
@@ -1067,15 +985,16 @@ function App() {
           )}
           {render[page]()}
           <footer>
-            InvestPilot · V0.1 交互评审版{" "}
+            InvestPilot · 独立演示{" "}
             <span>虚构数据 · {ASOF} · 非投资建议</span>
           </footer>
         </div>
-      </main>
+      </WorkspaceShell>
       <nav className="mobileNav" aria-label="手机主导航">
         {mobile.map((id) => (
           <button
             key={id}
+            aria-current={page === id ? "page" : id === "me" && !mobile.includes(page) ? "location" : undefined}
             className={
               page === id || (id === "me" && !mobile.includes(page))
                 ? "active"
@@ -1127,7 +1046,7 @@ function App() {
       {dlg?.kind === "event" && evt && (
         <Modal
           title={evt.title}
-          kicker={"EVIDENCE NOTE / " + evt.id}
+          kicker={"证据编号：" + evt.id}
           onClose={() => D(null)}
         >
           <div className="line">

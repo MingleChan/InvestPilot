@@ -13,7 +13,7 @@ try {
     format: "cjs",
     bundle: true,
   });
-  const run = spawnSync(process.execPath, ["--test", p], { stdio: "inherit" });
+  const run = spawnSync(process.execPath, ["--test", p, "tests/frontend/protect-dist.test.mjs"], { stdio: "inherit" });
   process.exitCode = run.status ?? 1;
 } finally {
   await fs.rm(tmp, { recursive: true, force: true });

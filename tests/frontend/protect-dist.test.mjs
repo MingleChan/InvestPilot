@@ -1,0 +1,24 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import {protectExistingDist} from '../../tools/protect-dist.mjs';
+test('refuses to overwrite a ledger or unknown subdirectory inside dist', async (t)=>{
+  const base=await fs.mkdtemp(path.join(os.tmpdir(),'investpilot-guard-'));
+  t.after(()=>fs.rm(base,{recursive:true,force:true}));
+  const dir=path.join(base,'dist'), stage=path.join(base,'stage');
+  await fs.mkdir(dir); await fs.mkdir(stage);
+  await fs.writeFile(path.join(dir,'app.js'),'last working');
+  const ledger=path.join(dir,'book.sqlite3'); await fs.writeFile(ledger,'private fixture');
+  const known=new Set(['app.js']);
+  await assert.rejects(protectExistingDist(dir,stage,known),/INVESTPILOT_UNMANAGED_DIST/);
+  assert.equal(await fs.readFile(ledger,'utf8'),'private fixture');
+  assert.equal(await fs.readFile(path.join(dir,'app.js'),'utf8'),'last working');
+  await fs.unlink(ledger); await fs.mkdir(path.join(dir,'snapshots'));
+  await assert.rejects(protectExistingDist(dir,stage,known),/INVESTPILOT_UNMANAGED_DIST/);
+  await fs.rmdir(path.join(dir,'snapshots'));
+  await fs.writeFile(path.join(dir,'.DS_Store'),'finder');
+  await protectExistingDist(dir,stage,known);
+  assert.equal(await fs.readFile(path.join(stage,'.DS_Store'),'utf8'),'finder');
+});

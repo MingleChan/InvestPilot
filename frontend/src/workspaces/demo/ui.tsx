@@ -304,9 +304,7 @@ export function Modal({
       >
         <div className="modalHead">
           <div className="grow">
-            <small className="eyebrow">
-              {kicker || "INVESTPILOT / WORKSPACE"}
-            </small>
+            {kicker && <small className="sourceId">{kicker}</small>}
             <h2>{title}</h2>
           </div>
           <button className="iconBtn" aria-label="关闭" onClick={onClose}>
@@ -327,18 +325,15 @@ export const money = (n: number | null, d = 2) =>
         maximumFractionDigits: d,
       });
 export function RowTitle({
-  over,
   title,
   action,
 }: {
-  over?: string;
   title: string;
   action?: React.ReactNode;
 }) {
   return (
     <div className="rowTitle">
       <div>
-        {over && <small className="eyebrow">{over}</small>}
         <h2>{title}</h2>
       </div>
       {action}

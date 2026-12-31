@@ -373,9 +373,10 @@ main {
 }
 .morning,
 .balance {
-  color: var(--heroText);
+  color: var(--ip-ink);
   border-radius: 16px;
-  background: linear-gradient(112deg, #143f32, #24553f 68%, #315e45);
+  background: var(--ip-paper);
+  border: 1px solid var(--ip-line);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -384,21 +385,7 @@ main {
   overflow: hidden;
   position: relative;
 }
-.morning:after {
-  content: "";
-  pointer-events: none;
-  position: absolute;
-  right: -95px;
-  top: -150px;
-  width: 340px;
-  height: 340px;
-  border: 1px solid #a2be7d24;
-  box-shadow:
-    0 0 0 32px #b5cc8d08,
-    0 0 0 64px #b5cc8d06,
-    0 0 0 96px #b5cc8d04;
-  border-radius: 50%;
-}
+
 .light {
   color: #c6d8bd;
 }
@@ -1400,3 +1387,11 @@ footer {
     scroll-behavior: auto !important;
   }
 }
+
+.ip-shell .content{max-width:none;margin:0;padding:0}
+.ip-shell :is(.morning,.balance){padding:18px 20px;border-radius:6px}
+.ip-shell :is(.morning,.balance) :is(p,span,small,.heroGraph,.heroGraph>div){color:var(--ip-muted)}
+.ip-shell :is(.morning,.balance) .heroBtn{background:var(--ip-accent);color:var(--ip-paper);border:0}
+.ip-shell .heroGraph{border-color:var(--ip-line)}
+
+.modal .sourceId,.modal .eyebrow{color:var(--ip-muted);font-size:13px}

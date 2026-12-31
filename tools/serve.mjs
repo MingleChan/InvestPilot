@@ -12,5 +12,5 @@ for (const [python, ...prefix] of candidates) {
   if (result.error) console.error(result.error.message);
   process.exit(result.status ?? 1);
 }
-console.error("Install Python 3.10+ to start InvestPilot.");
+console.error("Install Python >=3.11.5 (3.12 recommended) to start InvestPilot.");
 process.exit(1);

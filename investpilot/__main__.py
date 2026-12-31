@@ -42,7 +42,9 @@ def parser():
     exp = cmds.add_parser("export", help="可选：导出获授权的本地证据至新的 Parquet 文件")
     exp.add_argument("output", type=Path)
     setup = cmds.add_parser("install", help="安装当前工作所需依赖")
-    setup.add_argument("group", nargs="?", default="frontend", choices=("frontend", "akshare", "test"))
+    setup.add_argument("group", nargs="?", default="all", choices=("all", "frontend", "akshare", "test"))
+    setup.add_argument("--check",action="store_true")
+    setup.add_argument("--with-test",action="store_true")
     cmds.add_parser("build", help="构建网页资源")
     cmds.add_parser("test", help="构建并运行类型检查、前后端测试及浏览器测试")
     return p
@@ -53,8 +55,8 @@ def main():
     if args.command == "serve":
         if not 0 <= args.port <= 65535:
             raise SystemExit("--port 必须是 0–65535。")
-        from .server.http import serve
-        serve(args)
+        from .bootstrap import main as bootstrap
+        raise SystemExit(bootstrap(["start", *sys.argv[2:]]))
     elif args.command in ("backup", "restore"):
         from .backup.snapshots import transfer
         transfer(args.command, args.data_dir, args.destination, legacy=getattr(args, "legacy", False))
@@ -64,12 +66,8 @@ def main():
         from .paths import evidence_database
         print("导出本地证据版本：", export(evidence_database(), args.output))
     elif args.command == "install":
-        if args.group == "frontend":
-            npm("ci")
-        else:
-            run(sys.executable, "-m", "pip", "install", "-r", PROJECT_ROOT / "requirements" / (args.group + ".txt"))
-            if args.group == "test" and not os.environ.get("INVESTPILOT_CHROMIUM"):
-                run(sys.executable, "-m", "playwright", "install", "chromium")
+        from .bootstrap import main as bootstrap
+        raise SystemExit(bootstrap(["install", *sys.argv[2:]]))
     elif args.command == "build":
         npm("run", "build")
     elif args.command == "test":

@@ -1,30 +1,40 @@
 # 使用与维护
 
-以下命令均在包含 `PLAN.md`、`package.json` 和 `investpilot/` 的仓库根目录运行。本文用 `python` 表示 Python 3.10 或更高版本的解释器，Windows 也可用 `py -3`，Linux 用 `python3`。可选包和运行服务请使用同一 Python 环境。
+## 第一次启动
 
-## 安装与启动
+在一台自己的电脑上，先将源码或发布包**完整解压到可写目录**。准备 Python **3.11.5 或以上**（带 `venv` 和 pip；AKShare 1.21.3 决定这个最低版本）；**源码构建或手动全量安装**还需要 Node.js **18+** 与 npm **9+**。用 `py -3 --version`（Windows）或 `python3 --version`（Linux/macOS）查看版本。脚本管理项目依赖，不替你安装这些系统工具。
 
-从**源码**构建网页需要 Node.js 18+ 和 npm；第一次解析锁文件并安装依赖通常需要联网。请先运行：
+| 目的 | Windows（PowerShell） | Linux / macOS |
+|---|---|---|
+| 正常启动：先检查，缺什么补什么 | `.\start.cmd`（也可双击） | `sh start.sh` |
+| 仅安装完整运行和前端构建依赖 | `.\install.cmd`（也可双击） | `sh install.sh` |
+| 只检查完整安装是否就绪，不安装 | `.\install.cmd --check` | `sh install.sh --check` |
+| 全量安装并加装测试用的 Playwright Python 包 | `.\install.cmd --with-test` | `sh install.sh --with-test` |
+| 不开浏览器并改端口 | `.\start.cmd --no-browser --port 8786` | `sh start.sh --no-browser --port 8786` |
 
-```sh
-python -m investpilot install
-python -m investpilot build
-python -m investpilot serve
-```
+- **预构建启动和完整安装是两件事。** 网页产物完整可用时，`start` 不要求 Node/npm 或 `node_modules`；需要现场构建时才用前端工具链。要备齐开发工具、npm 包并构建，请运行 `install`。非开发用户不必为了通过完整安装检查而装 Node。
+- Python 包装入项目的 `.venv`，不是全局 Python。已有项目虚拟环境的 pip 缺失或损坏时，会先用这个解释器自带的 ensurepip 离线修复，再安装缺包；不会为了修复而删除已有环境。六个直接依赖为 BaoStock、AKShare、truststore、DuckDB、FastAPI、Uvicorn，以仓库 requirements 清单的固定版本安装；pip 同时解析其依赖。npm 包按 `package-lock.json` 安装到项目 `node_modules`；首次补包需要可访问的包源。齐备后再次启动不重复下载。
+- Playwright 和浏览器不是启动依赖。需要跑浏览器用例时才使用 `--with-test`，并用项目解释器执行 `python -m playwright install chromium`，或通过 `INVESTPILOT_CHROMIUM` 指向已安装且兼容的浏览器。**未运行的浏览器测试不得记为通过。**
+- 正常运行固定监听本机环回地址，默认打开资产页。安装 SDK 不会启用上游授权、登录 BaoStock 或拉取行情。仅在符合 AKShare 及上游数据条款且有权访问时使用数据源。预构建网页并不意味着包含所有 Python wheel；完全断网的首次安装需要事先准备匹配平台及解释器的包源/缓存。
 
-之后普通使用只需启动服务：Windows 双击 `start.cmd`，Linux 执行 `sh start.sh`。入口默认打开资产页。若使用已经包含 `dist/` 的**预构建包**，可直接启动，不重新构建。固定使用本机环回地址，不要把端口暴露到局域网或公网。
+## 安装故障如何恢复
+
+1. **没找到 Python / Node / npm：** 核对以上版本并重新打开终端；准备齐系统工具后原命令重试。不要把别台电脑的 `.venv` 或 `node_modules` 拷过来代替安装。
+2. **安装网络、证书或代理报错：** 核对软件包源、组织代理和受信 CA；不要关闭 TLS 校验或用 `sudo pip`、全局 npm 来绕过。修好后再运行原命令；若双击看不清报错，在 PowerShell 中手动执行上表命令。安装器不会因为包源不可达而写入缺失行情或替换历史证据。
+3. **之后才出现行情源超时或鉴权错误：** 软件包安装成功只说明本机依赖就绪，不等同源服务可用或已有授权。查看数据工作区里的来源及错误，不要反复重装已就绪的软件包。
+4. **换目录、解压更新或需重试：** 先关闭旧服务、按下文备份。请勿删除 `.investpilot`、账本或备份来修复安装；项目依赖目录与数据目录用途不同。重建网页时若发现 `dist/` 内混有私人文件、账本或其他目录，会拒绝替换并保留原位置；先备份并将这些文件移出 `dist/`，再重试。
+
+## 高级命令：备份、导出与测试
+
+以下 `python` 指**项目虚拟环境**中的解释器：Windows PowerShell 用 `.\.venv\Scripts\python.exe`，Linux/macOS 用 `./.venv/bin/python`（也可先激活环境）。同名系统 `python` 不一定装有上述 SDK。日常启动推荐使用上面的脚本；直接运行 `python -m investpilot serve` 也会执行相同的依赖检查。
 
 | 操作 | 命令 |
 |---|---|
 | 查看全部入口和子命令帮助 | `python -m investpilot --help`；例如 `python -m investpilot serve --help` |
-| 直接打开数据工作区 | `python -m investpilot serve --workspace data` |
-| 只启动服务、改端口 | `python -m investpilot serve --port 8786 --no-browser` |
-| 安装可选 AKShare 与 TLS 依赖 | `python -m investpilot install akshare` |
+| 直接打开数据工作区 | 给上述启动脚本追加 `--workspace data` |
 | 重新构建网页 | `python -m investpilot build` |
-| 导出获授权的本地证据到新 Parquet 文件（需另装 DuckDB） | `python -m investpilot export "./evidence.parquet"`；不会覆盖原文件 |
-| 安装测试依赖、执行测试（先完成前端依赖安装） | `python -m investpilot install test`，然后 `python -m investpilot test` |
-
-AKShare 需兼容的 Python（1.21.3 要求 3.11.5+）、可用网络及来源授权，并非离线启动的前置条件。只在符合 AKShare 和上游的许可范围时启用。TLS 错误应检查系统/企业信任链与代理；不要关闭证书校验。浏览器自动化需可用的测试浏览器；不能把被跳过的浏览器或外部 SDK 测试写成实测通过。
+| 导出获授权的本地证据到新 Parquet 文件 | `python -m investpilot export "./evidence.parquet"`；不会覆盖原文件 |
+| 执行前后端和浏览器测试 | 安装测试依赖并准备浏览器后，运行 `python -m investpilot test` |
 
 ## 升级已有数据
 

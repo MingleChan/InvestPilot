@@ -40,3 +40,11 @@ def serve(args):
         try:http.serve_forever()
         except KeyboardInterrupt:pass
         finally:service.monitor.stop()
+
+
+if __name__ == '__main__':
+    from investpilot.__main__ import parser
+    options = parser().parse_args()
+    if options.command != 'serve' or not 0 <= options.port <= 65535:
+        raise SystemExit('Expected serve options and a port in 0..65535.')
+    serve(options)
